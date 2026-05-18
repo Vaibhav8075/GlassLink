@@ -9,8 +9,8 @@ export type Command =
   | 0x01 // Set LED brightness
   | 0x17 // Get battery
   | 0x22 // Take photo
-  | 0x45 // Action sync (device → app)
-  | 0x53 // Charging status (device → app)
+  | 0x45 // Action sync (device to app)
+  | 0x53 // Charging status (device to app)
   | 0x59; // Sync phone time
 
 export interface ParsedPacket {

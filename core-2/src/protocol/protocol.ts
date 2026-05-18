@@ -45,7 +45,7 @@ export function buildPacket(
 
 /**
  * Parse a single complete packet from a Uint8Array.
- * Returns null on any malformed/corrupt input — never throws.
+ * Returns null on any malformed/corrupt input. Never throws.
  *
  * Assumption: input starts at byte 0 of the packet.
  * For stream parsing (fragmented/concatenated), use StreamParser.
@@ -93,7 +93,7 @@ export function parsePacket(raw: Uint8Array): ParsedPacket | null {
  */
 export function interpretPacket(packet: ParsedPacket): string {
   if (!packet.crcValid) {
-    return `[CRC ERROR] cmd=0x${packet.cmd.toString(16).padStart(2, "0")} — packet corrupted`;
+    return `[CRC ERROR] cmd=0x${packet.cmd.toString(16).padStart(2, "0")} - packet corrupted`;
   }
 
   const d = packet.data;
@@ -106,21 +106,21 @@ export function interpretPacket(packet: ParsedPacket): string {
         0x32: "high",
       };
       const level = levels[d[0]] ?? `unknown(0x${d[0]?.toString(16)})`;
-      return `Set LED brightness → ${level}`;
+      return `Set LED brightness: ${level}`;
     }
 
     case 0x17: {
-      if (d.length < 2) return "Get battery — incomplete payload";
+      if (d.length < 2) return "Get battery - incomplete payload";
       return `Battery: ${d[0]}% | Charging: ${d[1] === 0x01 ? "yes" : "no"}`;
     }
 
     case 0x22: {
       const mode = d[0] === 0x31 ? "photo + HD upload" : "photo only";
-      return `Take photo → ${mode}`;
+      return `Take photo: ${mode}`;
     }
 
     case 0x45: {
-      if (d.length < 9) return "Action sync — incomplete payload";
+      if (d.length < 9) return "Action sync - incomplete payload";
       const flags = [
         "photo",
         "recording",
@@ -137,16 +137,16 @@ export function interpretPacket(packet: ParsedPacket): string {
     }
 
     case 0x53: {
-      if (d.length < 2) return "Charging status — incomplete payload";
+      if (d.length < 2) return "Charging status - incomplete payload";
       return `Charging: ${d[0] === 0x01 ? "true" : "false"} | Battery: ${d[1]}%`;
     }
 
     case 0x59: {
-      if (d.length < 7) return "Sync time — incomplete payload";
+      if (d.length < 7) return "Sync time - incomplete payload";
       const year = (d[0] << 8) | d[1];
       const [month, day, hour, min, sec] = [d[2], d[3], d[4], d[5], d[6]];
       const pad = (n: number) => String(n).padStart(2, "0");
-      return `Sync time → ${year}-${pad(month)}-${pad(day)} ${pad(hour)}:${pad(min)}:${pad(sec)}`;
+      return `Sync time: ${year}-${pad(month)}-${pad(day)} ${pad(hour)}:${pad(min)}:${pad(sec)}`;
     }
 
     default:
@@ -155,7 +155,7 @@ export function interpretPacket(packet: ParsedPacket): string {
 }
 
 /**
- * Typed interpretation — useful if you need structured access to the fields
+ * Typed interpretation. Useful if you need structured access to the fields
  * rather than just a display string.
  */
 export function interpretPacketTyped(

@@ -9,7 +9,7 @@ export interface StreamResult {
 
 /**
  * StreamParser handles real-world BLE weirdness:
- * - Packets fragmented across multiple notifications (BLE MTU is typically 20–247 bytes)
+ * - Packets fragmented across multiple notifications (BLE MTU is typically 20-247 bytes)
  * - Multiple packets arriving in a single chunk (device batches them)
  * - Corrupt/malformed data mid-stream (chaos mode)
  *
@@ -37,7 +37,7 @@ export class StreamParser {
       const headerIdx = this.findNextHeader();
 
       if (headerIdx === -1) {
-        // No valid header anywhere — keep last byte in case it's the
+        // No valid header anywhere. Keep last byte in case it is the
         // start of a split header (0xAB or 0xAC at the very end)
         const last = this.buffer[this.buffer.length - 1];
         this.buffer = last === 0xab || last === 0xac ? [last] : [];
@@ -54,14 +54,14 @@ export class StreamParser {
       // Read declared length field
       const declaredLength = (this.buffer[2] << 8) | this.buffer[3];
       if (declaredLength < 2) {
-        // Bogus length — skip this header byte and rescan
+        // Bogus length. Skip this header byte and rescan
         this.buffer = this.buffer.slice(1);
         continue;
       }
 
       const totalExpected = 2 + 2 + declaredLength;
       if (this.buffer.length < totalExpected) {
-        // Packet incomplete — wait for more data
+        // Packet incomplete. Wait for more data
         break;
       }
 
@@ -84,7 +84,7 @@ export class StreamParser {
     return results;
   }
 
-  /** Clear internal state — call when connection resets */
+  /** Clear internal state. Call when connection resets */
   reset(): void {
     this.buffer = [];
   }

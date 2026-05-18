@@ -13,7 +13,7 @@ npm install
 npm test           # runs 18 vitest tests
 ```
 
-**Core-2 (React simulator)**
+**Core-2 (React + Vite simulator)**
 ```bash
 cd core-2
 npm install
@@ -25,7 +25,7 @@ npm run dev        # opens at localhost:5173
 cd bonus
 npm install
 npm test          # runs classifier checks
-npm run dev       # opens standalone prototype at localhost:5173
+npm run dev -- --port 5174
 ```
 
 ---
@@ -59,14 +59,16 @@ Edge cases handled:
 
 Three-panel layout: Device -> BLE transport -> App.
 
-The state lives in a Zustand store (`simStore.ts`). Each "send" action calls `buildPacket`, optionally runs chaos corruption, then feeds the bytes through the `StreamParser` for the receiving side. This means the simulator actually exercises the stream parser, not just the raw `parsePacket` function - same code path as a real BLE connection.
+The React UI is plain JSX/JS (`App.jsx`, `components/*.jsx`, `simStore.js`) so it is easy to read and change. The shared protocol copy stays in TypeScript because it mirrors Core-1.
+
+The state lives in a Zustand store (`simStore.js`). Each "send" action calls `buildPacket`, optionally runs chaos corruption, then feeds the bytes through the `StreamParser` for the receiving side. This means the simulator actually exercises the stream parser, not just the raw `parsePacket` function - same code path as a real BLE connection.
 
 **Chaos mode** corrupts ~10% of outgoing packets using one of three methods randomly:
 1. Flip a non-header byte (XOR with `0b10101010`)
 2. Truncate to about 60% of original length
 3. Overwrite CRC byte with `original + 1`
 
-The receiving stream parser handles all three gracefully — corrupt CRC shows up as a logged error with `crcValid: false`, truncated packets wait in the buffer until more bytes arrive (in chaos mode they never will, so they sit there until reset), bad header bytes get skipped.
+The receiving stream parser handles all three gracefully: corrupt CRC shows up as a logged error with `crcValid: false`, truncated packets wait in the buffer until more bytes arrive, and bad header bytes get skipped.
 
 ### Bonus: Voice Intent Classifier
 
