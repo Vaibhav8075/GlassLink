@@ -1,0 +1,15 @@
+{
+  "name": "glasslink-core",
+  "version": "1.0.0",
+  "description": "GlassLink G1 BLE protocol parser",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  }
+}
